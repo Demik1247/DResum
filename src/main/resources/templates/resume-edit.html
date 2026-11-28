@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit resume')}"></head>
+<body class="bg-app">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+
+	<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+		<div>
+			<a th:href="@{/dashboard}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> All resumes</a>
+			<h1 class="h3 fw-bold mb-0" th:text="${resume.title}">Resume</h1>
+		</div>
+		<div class="d-flex gap-2">
+			<a class="btn btn-outline-primary" th:href="@{/resumes/{id}/preview(id=${resume.id})}" target="_blank"><i class="bi bi-eye"></i> Preview</a>
+			<a class="btn btn-primary" th:href="@{/resumes/{id}/preview(id=${resume.id},print=true)}" target="_blank"><i class="bi bi-download"></i> Download PDF</a>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/layout :: flash}"></div>
+
+	<div class="row g-4">
+		<div class="col-lg-8">
+
+			<!-- Basics -->
+			<div class="card section-card border-0 shadow-sm mb-4" id="basics">
+				<div class="card-body p-4">
+					<h2 class="h5 fw-bold mb-3"><i class="bi bi-person-vcard text-primary"></i> Personal details</h2>
+					<form th:action="@{/resumes/{id}(id=${resume.id})}" th:object="${form}" method="post" novalidate>
+						<div th:replace="~{fragments/resume-fields :: basics}"></div>
+						<div class="text-end mt-3"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Save details</button></div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Experience -->
+			<div class="card section-card border-0 shadow-sm mb-4" id="experience">
+				<div class="card-body p-4">
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<h2 class="h5 fw-bold mb-0"><i class="bi bi-briefcase text-primary"></i> Experience</h2>
+						<button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addExperience"><i class="bi bi-plus-lg"></i> Add</button>
+					</div>
+					<p th:if="${#lists.isEmpty(resume.experiences)}" class="text-muted small">No experience added yet.</p>
+					<div class="item-row" th:each="x : ${resume.experiences}">
+						<div class="flex-grow-1">
+							<div class="fw-semibold"><span th:text="${x.position}">Position</span> <span class="text-muted fw-normal">@ <span th:text="${x.company}">Company</span></span></div>
+							<div class="small text-muted"><span th:text="${x.period}"></span><span th:if="${!#strings.isEmpty(x.location)}" th:text="' · ' + ${x.location}"></span></div>
+							<div class="small mt-1 pre-line" th:if="${!#strings.isEmpty(x.description)}" th:text="${x.description}"></div>
+						</div>
+						<form th:action="@{/resumes/{id}/experience/{iid}/delete(id=${resume.id},iid=${x.id})}" method="post" onsubmit="return confirm('Remove this entry?')">
+							<button class="btn btn-sm btn-link text-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+						</form>
+					</div>
+					<div class="collapse mt-3" id="addExperience">
+						<form th:action="@{/resumes/{id}/experience(id=${resume.id})}" method="post" class="row g-3 add-form">
+							<div class="col-md-6"><label class="form-label">Position *</label><input class="form-control" name="position" maxlength="150" required></div>
+							<div class="col-md-6"><label class="form-label">Company *</label><input class="form-control" name="company" maxlength="150" required></div>
+							<div class="col-md-4"><label class="form-label">Location</label><input class="form-control" name="location" maxlength="120"></div>
+							<div class="col-md-4"><label class="form-label">Start</label><input class="form-control" name="startDate" maxlength="20" placeholder="Jan 2022"></div>
+							<div class="col-md-4"><label class="form-label">End</label><input class="form-control" name="endDate" maxlength="20" placeholder="Dec 2024"></div>
+							<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="currentlyWorking" value="true" id="cw"><label class="form-check-label" for="cw">I currently work here</label></div></div>
+							<div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="4" maxlength="3000" placeholder="One achievement per line."></textarea></div>
+							<div class="col-12 text-end"><button class="btn btn-primary" type="submit">Add experience</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<!-- Education -->
+			<div class="card section-card border-0 shadow-sm mb-4" id="education">
+				<div class="card-body p-4">
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<h2 class="h5 fw-bold mb-0"><i class="bi bi-mortarboard text-primary"></i> Education</h2>
+						<button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addEducation"><i class="bi bi-plus-lg"></i> Add</button>
+					</div>
+					<p th:if="${#lists.isEmpty(resume.educations)}" class="text-muted small">No education added yet.</p>
+					<div class="item-row" th:each="e : ${resume.educations}">
+						<div class="flex-grow-1">
+							<div class="fw-semibold" th:text="${e.institution}">Institution</div>
+							<div class="small" th:text="${e.degreeLine}"></div>
+							<div class="small text-muted"><span th:text="${e.period}"></span><span th:if="${!#strings.isEmpty(e.grade)}" th:text="' · ' + ${e.grade}"></span></div>
+						</div>
+						<form th:action="@{/resumes/{id}/education/{iid}/delete(id=${resume.id},iid=${e.id})}" method="post" onsubmit="return confirm('Remove this entry?')">
+							<button class="btn btn-sm btn-link text-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+						</form>
+					</div>
+					<div class="collapse mt-3" id="addEducation">
+						<form th:action="@{/resumes/{id}/education(id=${resume.id})}" method="post" class="row g-3 add-form">
+							<div class="col-12"><label class="form-label">Institution *</label><input class="form-control" name="institution" maxlength="200" required></div>
+							<div class="col-md-6"><label class="form-label">Degree</label><input class="form-control" name="degree" maxlength="150" placeholder="B.Tech"></div>
+							<div class="col-md-6"><label class="form-label">Field of study</label><input class="form-control" name="fieldOfStudy" maxlength="150" placeholder="Computer Science"></div>
+							<div class="col-md-4"><label class="form-label">Start year</label><input class="form-control" name="startYear" maxlength="20" placeholder="2020"></div>
+							<div class="col-md-4"><label class="form-label">End year</label><input class="form-control" name="endYear" maxlength="20" placeholder="2024"></div>
+							<div class="col-md-4"><label class="form-label">Grade</label><input class="form-control" name="grade" maxlength="50" placeholder="8.7 CGPA"></div>
+							<div class="col-12 text-end"><button class="btn btn-primary" type="submit">Add education</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<!-- Skills -->
+			<div class="card section-card border-0 shadow-sm mb-4" id="skills">
+				<div class="card-body p-4">
+					<h2 class="h5 fw-bold mb-3"><i class="bi bi-tools text-primary"></i> Skills</h2>
+					<div class="mb-3">
+						<span class="skill-chip" th:each="s : ${resume.skills}">
+							<span th:text="${s.name}">Java</span><small class="text-muted" th:if="${!#strings.isEmpty(s.level)}" th:text="' · ' + ${s.level}"></small>
+							<form th:action="@{/resumes/{id}/skills/{iid}/delete(id=${resume.id},iid=${s.id})}" method="post" class="d-inline">
+								<button type="submit" class="chip-x" title="Remove">&times;</button>
+							</form>
+						</span>
+						<span th:if="${#lists.isEmpty(resume.skills)}" class="text-muted small">No skills added yet.</span>
+					</div>
+					<form th:action="@{/resumes/{id}/skills(id=${resume.id})}" method="post" class="row g-2 add-form">
+						<div class="col-sm-6"><input class="form-control" name="name" maxlength="80" placeholder="e.g. Spring Boot" required></div>
+						<div class="col-sm-4">
+							<select class="form-select" name="level">
+								<option value="">Level (optional)</option>
+								<option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>
+							</select>
+						</div>
+						<div class="col-sm-2 d-grid"><button class="btn btn-primary" type="submit">Add</button></div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Projects -->
+			<div class="card section-card border-0 shadow-sm mb-4" id="projects">
+				<div class="card-body p-4">
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<h2 class="h5 fw-bold mb-0"><i class="bi bi-code-square text-primary"></i> Projects</h2>
+						<button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addProject"><i class="bi bi-plus-lg"></i> Add</button>
+					</div>
+					<p th:if="${#lists.isEmpty(resume.projects)}" class="text-muted small">No projects added yet.</p>
+					<div class="item-row" th:each="p : ${resume.projects}">
+						<div class="flex-grow-1">
+							<div class="fw-semibold" th:text="${p.name}">Project</div>
+							<div class="small text-muted" th:if="${!#strings.isEmpty(p.techStack)}" th:text="${p.techStack}"></div>
+							<div class="small mt-1 pre-line" th:if="${!#strings.isEmpty(p.description)}" th:text="${p.description}"></div>
+						</div>
+						<form th:action="@{/resumes/{id}/projects/{iid}/delete(id=${resume.id},iid=${p.id})}" method="post" onsubmit="return confirm('Remove this project?')">
+							<button class="btn btn-sm btn-link text-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+						</form>
+					</div>
+					<div class="collapse mt-3" id="addProject">
+						<form th:action="@{/resumes/{id}/projects(id=${resume.id})}" method="post" class="row g-3 add-form">
+							<div class="col-md-6"><label class="form-label">Project name *</label><input class="form-control" name="name" maxlength="150" required></div>
+							<div class="col-md-6"><label class="form-label">Link</label><input class="form-control" name="link" maxlength="300" placeholder="github.com/you/project"></div>
+							<div class="col-12"><label class="form-label">Tech stack</label><input class="form-control" name="techStack" maxlength="300" placeholder="Java, Spring Boot, MySQL"></div>
+							<div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="3" maxlength="3000"></textarea></div>
+							<div class="col-12 text-end"><button class="btn btn-primary" type="submit">Add project</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Sidebar -->
+		<div class="col-lg-4">
+			<div class="side-sticky">
+				<div class="card border-0 shadow-sm mb-3">
+					<div class="card-body">
+						<div class="d-flex justify-content-between mb-1"><span class="fw-semibold">Completeness</span><span th:text="${resume.completeness} + '%'">0%</span></div>
+						<div class="progress mb-3" style="height:8px"><div class="progress-bar" th:style="'width:' + ${resume.completeness} + '%'"></div></div>
+						<ul class="list-unstyled small mb-0">
+							<li><a href="#basics" class="text-decoration-none">Personal details</a></li>
+							<li><a href="#experience" class="text-decoration-none">Experience</a></li>
+							<li><a href="#education" class="text-decoration-none">Education</a></li>
+							<li><a href="#skills" class="text-decoration-none">Skills</a></li>
+							<li><a href="#projects" class="text-decoration-none">Projects</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="card border-0 shadow-sm">
+					<div class="card-body small text-muted">
+						<i class="bi bi-lightbulb-fill text-warning"></i> <strong>Tip:</strong> Start each experience bullet with an action verb and add numbers where you can (&ldquo;Reduced load time by 40%&rdquo;).
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

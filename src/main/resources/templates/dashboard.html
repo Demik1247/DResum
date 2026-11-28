@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My resumes')}"></head>
+<body class="bg-app">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<div>
+			<h1 class="h3 fw-bold mb-0">My resumes</h1>
+			<p class="text-muted mb-0">Create, edit and download your resumes.</p>
+		</div>
+		<a th:href="@{/resumes/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New resume</a>
+	</div>
+
+	<div th:replace="~{fragments/layout :: flash}"></div>
+
+	<div th:if="${#lists.isEmpty(resumes)}" class="empty-state text-center">
+		<i class="bi bi-file-earmark-plus display-3 text-primary"></i>
+		<h2 class="h5 fw-bold mt-3">No resumes yet</h2>
+		<p class="text-muted">Create your first resume in a few minutes.</p>
+		<a th:href="@{/resumes/new}" class="btn btn-primary">Create resume</a>
+	</div>
+
+	<div class="row g-4">
+		<div class="col-md-6 col-lg-4" th:each="r : ${resumes}">
+			<div class="card resume-card h-100 border-0 shadow-sm">
+				<div class="card-body">
+					<div class="d-flex justify-content-between">
+						<span class="badge text-bg-light border" th:text="${r.template}">CLASSIC</span>
+						<small class="text-muted" th:text="${#temporals.format(r.updatedAt, 'dd MMM yyyy')}">date</small>
+					</div>
+					<h2 class="h5 fw-bold mt-3 mb-1" th:text="${r.title}">Title</h2>
+					<p class="text-muted mb-3" th:text="${#strings.isEmpty(r.jobTitle) ? r.fullName : r.fullName + ' · ' + r.jobTitle}">Name</p>
+					<div class="d-flex justify-content-between small text-muted mb-1">
+						<span>Completeness</span><span th:text="${r.completeness} + '%'">0%</span>
+					</div>
+					<div class="progress" style="height:6px">
+						<div class="progress-bar" th:style="'width:' + ${r.completeness} + '%'"></div>
+					</div>
+				</div>
+				<div class="card-footer bg-white border-0 pb-3 d-flex gap-2">
+					<a class="btn btn-sm btn-primary flex-fill" th:href="@{/resumes/{id}/edit(id=${r.id})}"><i class="bi bi-pencil-square"></i> Edit</a>
+					<a class="btn btn-sm btn-outline-primary flex-fill" th:href="@{/resumes/{id}/preview(id=${r.id})}"><i class="bi bi-eye"></i> Preview</a>
+					<form th:action="@{/resumes/{id}/delete(id=${r.id})}" method="post" onsubmit="return confirm('Delete this resume permanently?')">
+						<button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

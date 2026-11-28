@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Build your resume')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="hero">
+	<div class="container">
+		<div class="row align-items-center g-5">
+			<div class="col-lg-6">
+				<span class="badge rounded-pill text-bg-light border mb-3"><i class="bi bi-stars text-primary"></i> Free &middot; No credit card</span>
+				<h1 class="display-4 fw-extrabold mb-3">Build a resume that gets you <span class="text-gradient">noticed.</span></h1>
+				<p class="lead text-muted mb-4">Fill in your details once, pick a clean template and download a print-ready PDF. Create as many resumes as you like and keep them all in one place.</p>
+				<a th:href="@{/oauth2/authorization/google}" class="btn btn-lg btn-google shadow-sm">
+					<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+					Continue with Google
+				</a>
+			</div>
+			<div class="col-lg-6">
+				<div class="mock-resume shadow-lg">
+					<div class="mock-head"></div>
+					<div class="mock-line w-75"></div><div class="mock-line w-50"></div>
+					<div class="mock-title"></div>
+					<div class="mock-line"></div><div class="mock-line w-90"></div><div class="mock-line w-75"></div>
+					<div class="mock-title"></div>
+					<div class="mock-line"></div><div class="mock-line w-90"></div>
+					<div class="d-flex gap-2 mt-3"><span class="mock-chip"></span><span class="mock-chip"></span><span class="mock-chip"></span></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="container py-5">
+	<div class="row g-4">
+		<div class="col-md-4"><div class="feature-card h-100"><div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div><h3 class="h5 fw-bold">Fast to fill</h3><p class="text-muted mb-0">Add education, experience, skills and projects section by section. Your Google details are pre-filled.</p></div></div>
+		<div class="col-md-4"><div class="feature-card h-100"><div class="feature-icon"><i class="bi bi-palette-fill"></i></div><h3 class="h5 fw-bold">Clean templates</h3><p class="text-muted mb-0">Switch between Classic and Modern layouts instantly &ndash; your content stays the same.</p></div></div>
+		<div class="col-md-4"><div class="feature-card h-100"><div class="feature-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div><h3 class="h5 fw-bold">One-click PDF</h3><p class="text-muted mb-0">Open the preview and save an A4, print-ready PDF straight from your browser.</p></div></div>
+	</div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

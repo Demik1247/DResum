@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Must be included inside a <form th:object="${form}"> -->
+<div th:fragment="basics" class="row g-3">
+	<div th:replace="~{fragments/layout :: input('title','Resume title','text','col-md-8')}"></div>
+	<div class="col-md-4">
+		<label class="form-label fw-medium" for="template">Template</label>
+		<select class="form-select" th:field="*{template}">
+			<option value="CLASSIC">Classic</option>
+			<option value="MODERN">Modern</option>
+		</select>
+	</div>
+	<div th:replace="~{fragments/layout :: input('fullName','Full name','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('jobTitle','Job title / headline','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('email','Email','email','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('phone','Phone','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('location','Location','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('website','Website','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('linkedin','LinkedIn','text','col-md-6')}"></div>
+	<div th:replace="~{fragments/layout :: input('github','GitHub','text','col-md-6')}"></div>
+	<div class="col-12">
+		<label class="form-label fw-medium" for="summary">Professional summary</label>
+		<textarea class="form-control" rows="4" th:field="*{summary}" th:errorclass="is-invalid"
+			placeholder="2-3 sentences about who you are and what you do best."></textarea>
+		<div class="invalid-feedback" th:errors="*{summary}"></div>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Preview')}"></head>
+<body class="preview-body">
+
+<div class="preview-toolbar d-print-none">
+	<div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+		<a th:href="@{/resumes/{id}/edit(id=${resume.id})}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Back to editor</a>
+		<div class="btn-group btn-group-sm">
+			<a class="btn" th:classappend="${tpl == 'CLASSIC'} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/resumes/{id}/preview(id=${resume.id},template='CLASSIC')}">Classic</a>
+			<a class="btn" th:classappend="${tpl == 'MODERN'} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/resumes/{id}/preview(id=${resume.id},template='MODERN')}">Modern</a>
+		</div>
+		<button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-download"></i> Download PDF / Print</button>
+	</div>
+	<div class="container small text-muted mt-1">Tip: in the print dialog choose &ldquo;Save as PDF&rdquo; and turn off headers &amp; footers.</div>
+</div>
+
+<div class="resume-paper" th:classappend="${tpl.toLowerCase()}">
+	<header class="rp-header">
+		<h1 th:text="${resume.fullName}">Full Name</h1>
+		<div class="rp-role" th:if="${!#strings.isEmpty(resume.jobTitle)}" th:text="${resume.jobTitle}">Job title</div>
+		<div class="rp-contact">
+			<span th:if="${!#strings.isEmpty(resume.email)}"><i class="bi bi-envelope"></i> <span th:text="${resume.email}"></span></span>
+			<span th:if="${!#strings.isEmpty(resume.phone)}"><i class="bi bi-telephone"></i> <span th:text="${resume.phone}"></span></span>
+			<span th:if="${!#strings.isEmpty(resume.location)}"><i class="bi bi-geo-alt"></i> <span th:text="${resume.location}"></span></span>
+			<span th:if="${!#strings.isEmpty(resume.website)}"><i class="bi bi-globe"></i> <span th:text="${resume.website}"></span></span>
+			<span th:if="${!#strings.isEmpty(resume.linkedin)}"><i class="bi bi-linkedin"></i> <span th:text="${resume.linkedin}"></span></span>
+			<span th:if="${!#strings.isEmpty(resume.github)}"><i class="bi bi-github"></i> <span th:text="${resume.github}"></span></span>
+		</div>
+	</header>
+
+	<section class="rp-section" th:if="${!#strings.isEmpty(resume.summary)}">
+		<h2>Summary</h2>
+		<p class="pre-line mb-0" th:text="${resume.summary}"></p>
+	</section>
+
+	<section class="rp-section" th:if="${!#lists.isEmpty(resume.experiences)}">
+		<h2>Experience</h2>
+		<div class="rp-item" th:each="x : ${resume.experiences}">
+			<div class="rp-row">
+				<strong th:text="${x.position}">Position</strong>
+				<span class="rp-date" th:text="${x.period}"></span>
+			</div>
+			<div class="rp-sub"><span th:text="${x.company}"></span><span th:if="${!#strings.isEmpty(x.location)}" th:text="' · ' + ${x.location}"></span></div>
+			<div class="pre-line rp-desc" th:if="${!#strings.isEmpty(x.description)}" th:text="${x.description}"></div>
+		</div>
+	</section>
+
+	<section class="rp-section" th:if="${!#lists.isEmpty(resume.projects)}">
+		<h2>Projects</h2>
+		<div class="rp-item" th:each="p : ${resume.projects}">
+			<div class="rp-row">
+				<strong th:text="${p.name}">Project</strong>
+				<span class="rp-date" th:if="${!#strings.isEmpty(p.link)}" th:text="${p.link}"></span>
+			</div>
+			<div class="rp-sub" th:if="${!#strings.isEmpty(p.techStack)}" th:text="${p.techStack}"></div>
+			<div class="pre-line rp-desc" th:if="${!#strings.isEmpty(p.description)}" th:text="${p.description}"></div>
+		</div>
+	</section>
+
+	<section class="rp-section" th:if="${!#lists.isEmpty(resume.educations)}">
+		<h2>Education</h2>
+		<div class="rp-item" th:each="e : ${resume.educations}">
+			<div class="rp-row">
+				<strong th:text="${e.institution}">Institution</strong>
+				<span class="rp-date" th:text="${e.period}"></span>
+			</div>
+			<div class="rp-sub"><span th:text="${e.degreeLine}"></span><span th:if="${!#strings.isEmpty(e.grade)}" th:text="' · ' + ${e.grade}"></span></div>
+		</div>
+	</section>
+
+	<section class="rp-section" th:if="${!#lists.isEmpty(resume.skills)}">
+		<h2>Skills</h2>
+		<div class="rp-skills">
+			<span class="rp-skill" th:each="s : ${resume.skills}" th:text="${s.name} + (${#strings.isEmpty(s.level)} ? '' : ' (' + ${s.level} + ')')">Java</span>
+		</div>
+	</section>
+</div>
+
+<script th:if="${autoPrint}">window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 500); });</script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
